@@ -17,16 +17,23 @@ Lige nu virker motoren kun ved opsendelsen (**fase = 1**). Den skal også virke 
 
 **1.** Find ``||controller:on A button pressed||``.
 
-**2.** Åbn ``||logic:Logic||``. Træk ``||logic:or||``-blokken ud. Den har to huller.
+**2.** Højreklik på **if fase = 1**-blokken, og vælg **Duplicate**. Læg kopien ind i A-munden under den første.
 
-**3.** Flyt **fase = 1** ind i det første hul. Byg **fase = 2** i det andet hul.
+**3.** I kopien: Skift **1** til **2**.
 
-**4.** Sæt **or**-blokken ind i **if**-blokken. Nu står der: **hvis fase = 1 eller fase = 2**.
+**4.** I kopien: Slet blokken **set rumskib ay to 120**. Ved landingen bruger vi Månens tyngdekraft.
 
 ```blocks
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 1) {
+        if (info.score() > 0) {
+            rumskib.ay = 120
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
     // @highlight
-    if (fase == 1 || fase == 2) {
+    if (fase == 2) {
         if (info.score() > 0) {
             rumskib.vy += -30
             info.changeScoreBy(-1)
@@ -342,14 +349,13 @@ let rumskib = sprites.create(img`
     . . . . . 4 4 . . . . .
     `, SpriteKind.Player)
 rumskib.setPosition(80, 105)
-rumskib.setStayInScreen(true)
 info.setLife(3)
 info.setScore(30)
 let fase = 1
-rumskib.ay = 120
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     if (fase == 1) {
         if (info.score() > 0) {
+            rumskib.ay = 120
             rumskib.vy += -30
             info.changeScoreBy(-1)
         }
@@ -357,28 +363,25 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 game.onUpdate(function () {
     if (fase == 1) {
-        if (rumskib.bottom >= 119) {
-            if (rumskib.vy > 0) {
-                rumskib.vy = 0
-            }
-        }
         if (rumskib.top <= 0) {
+            game.splash("Du er i rummet!")
             rumskib.ay = 0
             rumskib.vy = 0
+            rumskib.setStayInScreen(true)
+            controller.moveSprite(rumskib, 100, 100)
             scene.setBackgroundColor(15)
             effects.starField.startScreenEffect()
-            controller.moveSprite(rumskib, 100, 100)
-            game.splash("Du er i rummet!")
             fase = 0
             maal = 1
             afstand = 20
         }
-        if (info.score() <= 0) {
-            if (rumskib.bottom >= 119) {
-                game.splash("Ikke nok fart! Prøv igen.")
-                info.changeLifeBy(-1)
-                info.setScore(30)
-            }
+        if (rumskib.top > 120) {
+            game.splash("Raketten faldt ned! Prøv igen.")
+            info.changeLifeBy(-1)
+            info.setScore(30)
+            rumskib.setPosition(80, 105)
+            rumskib.vy = 0
+            rumskib.ay = 0
         }
     }
 })

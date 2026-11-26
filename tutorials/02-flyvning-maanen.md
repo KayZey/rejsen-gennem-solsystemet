@@ -26,12 +26,13 @@ Læg ``||variables:set maal to||`` (**1**) og ``||variables:set afstand to||`` (
 game.onUpdate(function () {
     if (fase == 1) {
         if (rumskib.top <= 0) {
+            game.splash("Du er i rummet!")
             rumskib.ay = 0
             rumskib.vy = 0
+            rumskib.setStayInScreen(true)
+            controller.moveSprite(rumskib, 100, 100)
             scene.setBackgroundColor(15)
             effects.starField.startScreenEffect()
-            controller.moveSprite(rumskib, 100, 100)
-            game.splash("Du er i rummet!")
             fase = 0
             // @highlight
             maal = 1
@@ -281,14 +282,13 @@ let rumskib = sprites.create(img`
     . . . . . 4 4 . . . . .
     `, SpriteKind.Player)
 rumskib.setPosition(80, 105)
-rumskib.setStayInScreen(true)
 info.setLife(3)
 info.setScore(30)
 let fase = 1
-rumskib.ay = 120
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     if (fase == 1) {
         if (info.score() > 0) {
+            rumskib.ay = 120
             rumskib.vy += -30
             info.changeScoreBy(-1)
         }
@@ -296,26 +296,23 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 game.onUpdate(function () {
     if (fase == 1) {
-        if (rumskib.bottom >= 119) {
-            if (rumskib.vy > 0) {
-                rumskib.vy = 0
-            }
-        }
         if (rumskib.top <= 0) {
+            game.splash("Du er i rummet!")
             rumskib.ay = 0
             rumskib.vy = 0
+            rumskib.setStayInScreen(true)
+            controller.moveSprite(rumskib, 100, 100)
             scene.setBackgroundColor(15)
             effects.starField.startScreenEffect()
-            controller.moveSprite(rumskib, 100, 100)
-            game.splash("Du er i rummet!")
             fase = 0
         }
-        if (info.score() <= 0) {
-            if (rumskib.bottom >= 119) {
-                game.splash("Ikke nok fart! Prøv igen.")
-                info.changeLifeBy(-1)
-                info.setScore(30)
-            }
+        if (rumskib.top > 120) {
+            game.splash("Raketten faldt ned! Prøv igen.")
+            info.changeLifeBy(-1)
+            info.setScore(30)
+            rumskib.setPosition(80, 105)
+            rumskib.vy = 0
+            rumskib.ay = 0
         }
     }
 })

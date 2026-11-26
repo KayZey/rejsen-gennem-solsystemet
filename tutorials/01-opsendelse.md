@@ -7,8 +7,7 @@ Spillet vokser hele vejen gennem rejsen: fra Jorden, forbi Månen og Mars, helt 
 
 Det, du laver nu, følger **med** til næste mission. 🧳
 
-I dag skal din raket **lette** fra Jorden. Tyngdekraften trækker den ned.
-Du skal bruge **raketmotoren** til at komme op i rummet.
+I dag skal din raket **lette** fra Jorden og komme op i rummet.
 
 💡 Prøv selv først. Sidder du fast? Så tryk på **pæren**.
 
@@ -33,11 +32,6 @@ scene.setBackgroundColor(9)
 **3.** Klik på den grå firkant. Tegn din raket. 🚀
 ⚠️ Tegn den, så den peger **opad**.
 
-**4.** Læg ``||sprites:set mySprite position to x 0 y 0||`` ind under. Vælg **rumskib**. Skriv **x = 80** og **y = 105**.
-Nu står raketten nederst på skærmen.
-
-**5.** Læg ``||sprites:set mySprite stay in screen||`` ind. Vælg **rumskib** og **ON**.
-
 ```blocks
 scene.setBackgroundColor(9)
 // @highlight
@@ -56,13 +50,39 @@ let rumskib = sprites.create(img`
     . . . . 4 5 5 4 . . . .
     . . . . . 4 4 . . . . .
     `, SpriteKind.Player)
-// @highlight
-rumskib.setPosition(80, 105)
-// @highlight
-rumskib.setStayInScreen(true)
 ```
 
-## Trin 3: Liv og brændstof
+## Trin 3: På affyringsrampen
+
+Raketten skal stå nederst på skærmen, på sin **affyringsrampe**.
+
+Læg ``||sprites:set mySprite position to x 0 y 0||`` ind under. Vælg **rumskib**.
+Skriv **x = 80** og **y = 105**.
+
+💡 **x** er hvor langt til højre. **y** er hvor langt nede. Skærmen er 120 høj, så 105 er helt nede.
+
+```blocks
+scene.setBackgroundColor(9)
+let rumskib = sprites.create(img`
+    . . . . . 2 2 . . . . .
+    . . . . 2 2 2 2 . . . .
+    . . . . 1 1 1 1 . . . .
+    . . . 1 1 9 9 1 1 . . .
+    . . . 1 1 9 9 1 1 . . .
+    . . . 1 1 1 1 1 1 . . .
+    . . . 1 1 1 1 1 1 . . .
+    . . . 1 1 2 2 1 1 . . .
+    . . 2 1 1 1 1 1 1 2 . .
+    . 2 2 1 1 1 1 1 1 2 2 .
+    . 2 2 . 1 1 1 1 . 2 2 .
+    . . . . 4 5 5 4 . . . .
+    . . . . . 4 4 . . . . .
+    `, SpriteKind.Player)
+// @highlight
+rumskib.setPosition(80, 105)
+```
+
+## Trin 4: Liv og brændstof
 
 **1.** Åbn ``||info:Info||``. Læg ``||info:set life to||`` ind. Skriv **3**.
 
@@ -88,7 +108,6 @@ let rumskib = sprites.create(img`
     . . . . . 4 4 . . . . .
     `, SpriteKind.Player)
 rumskib.setPosition(80, 105)
-rumskib.setStayInScreen(true)
 // @highlight
 info.setLife(3)
 // @highlight
@@ -104,15 +123,11 @@ Spillet skal hele tiden vide, **hvad der sker**. Det husker vi med variablen **f
 
 Senere får **fase** flere tal, for eksempel når du lander på Månen.
 
-## Trin 4: Fase og tyngdekraft
+## Trin 5: Variablen fase
 
-**1.** Åbn ``||variables:Variables||``. Klik på **Make a Variable...** Skriv **fase**.
+Åbn ``||variables:Variables||``. Klik på **Make a Variable...** Skriv **fase**. Klik **OK**.
+
 Læg ``||variables:set fase to 0||`` nederst i ``||loops:on start||``. Skriv **1**.
-
-**2.** Åbn ``||sprites:Sprites||``. Læg ``||sprites:set mySprite x to 0||`` ind under. Vælg **rumskib**.
-Klik på **x**, og vælg **ay**. Skriv **120**.
-
-🌍 **ay** er **tyngdekraften**. 120 er Jordens tyngdekraft i spillet. Den trækker raketten ned.
 
 ```blocks
 scene.setBackgroundColor(9)
@@ -132,68 +147,102 @@ let rumskib = sprites.create(img`
     . . . . . 4 4 . . . . .
     `, SpriteKind.Player)
 rumskib.setPosition(80, 105)
-rumskib.setStayInScreen(true)
 info.setLife(3)
 info.setScore(30)
 // @highlight
 let fase = 1
-// @highlight
-rumskib.ay = 120
 ```
 
-## Trin 5: Jorden holder raketten
+## Fart og tyngdekraft @showdialog
 
-Tyngdekraften trækker hele tiden raketten nedad, også når den står på jorden.
-Jorden skal **holde raketten oppe**, ellers bliver farten nedad bare større og større.
+Raketten har en **fart** op og ned. Den hedder **vy**. 🏃
 
-**1.** Åbn ``||game:Game||``. Træk ``||game:on game update||`` ud. Den tjekker igen og igen. 👄
+* **vy = 0**: Raketten står stille.
+* **vy er minus**, fx **-30**: Raketten bevæger sig **op**. ⬆️
+* **vy er plus**, fx **30**: Raketten bevæger sig **ned**. ⬇️
 
-**2.** Læg en **if**-blok ind: **fase = 1**.
-
-**3.** Læg en **if**-blok inden i: **rumskib bottom ≥ 119** (raketten står på jorden).
-Sæt den runde ``||sprites:mySprite x||`` ind, og vælg **rumskib** og **bottom**. Vælg **≥**.
-
-**4.** Læg en **if**-blok inden i: **rumskib vy > 0** (raketten vil nedad).
-
-**5.** Læg ``||sprites:set mySprite x to||`` ind: **rumskib**, **vy**, **0**. (Den står stille.)
-
-```blocks
-// @highlight
-game.onUpdate(function () {
-    if (fase == 1) {
-        if (rumskib.bottom >= 119) {
-            if (rumskib.vy > 0) {
-                rumskib.vy = 0
-            }
-        }
-    }
-})
-let rumskib: Sprite = null
-let fase = 0
-```
+**Tyngdekraften** hedder **ay**. 🌍
+Den trækker hele tiden lidt i farten, så raketten bliver trukket **nedad**.
+Jo større **ay** er, jo stærkere trækker den.
 
 ## Trin 6: Raketmotoren 🔥
 
-Hvert tryk på **A** giver raketten et **puf** opad. Det koster 1 brændstof.
+Hvert tryk på **A** skal give raketten et **puf** opad.
 
 **1.** Åbn ``||controller:Controller||``. Træk ``||controller:on A button pressed||`` ud. Det er en **mund**. 👄
 
-**2.** Læg en **if**-blok ind: **fase = 1**.
+**2.** Åbn ``||sprites:Sprites||``. Læg ``||sprites:change mySprite x by 0||`` ind i munden.
+Vælg **rumskib**. Klik på **x**, og vælg **vy**. Skriv **-30**.
 
-**3.** Læg en ny **if**-blok **inden i**: **score > 0** (der er brændstof tilbage).
-Byg den med ``||logic:0 = 0||``. Klik på **=**, og vælg **>**. Sæt den runde ``||info:score||`` ind i det første hul.
-
-**4.** Læg disse blokke ind i den inderste **if**:
-* ``||sprites:change mySprite x by 0||``: Vælg **rumskib** og **vy**. Skriv **-30**. (Minus betyder opad.)
-* ``||info:change score by -1||`` (1 brændstof er brugt)
-
-Tryk hurtigt på **A** mange gange. Kan du få raketten op?
+Tryk på **A**. Hvad sker der med raketten? Hvorfor stopper den ikke?
 
 ```blocks
 // @highlight
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    rumskib.vy += -30
+})
+let rumskib: Sprite = null
+```
+
+## Trin 7: Tyngdekraften 🌍
+
+Lige nu flyver raketten bare videre. Det er, fordi der ingen tyngdekraft er.
+Når raketten letter fra rampen, skal tyngdekraften begynde at trække i den.
+
+Læg ``||sprites:set mySprite x to 0||`` ind i A-munden, **over** **change vy**.
+Vælg **rumskib** og **ay**. Skriv **120**.
+
+🌍 120 er Jordens tyngdekraft i spillet.
+
+Tryk på **A** en gang. Hvad sker der nu? Tryk mange gange hurtigt. Kan du komme op?
+
+```blocks
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    // @highlight
+    rumskib.ay = 120
+    rumskib.vy += -30
+})
+let rumskib: Sprite = null
+```
+
+## Trin 8: Motoren bruger brændstof ⛽
+
+Hvert puf skal koste 1 brændstof. Og når brændstoffet er brugt, virker motoren ikke.
+
+**1.** Læg en **if**-blok ind i A-munden: **score > 0** (der er brændstof tilbage).
+Byg den med ``||logic:0 = 0||``. Klik på **=**, og vælg **>**. Sæt den runde ``||info:score||`` ind i det første hul.
+
+**2.** Flyt de to blokke fra før ind i **if**.
+
+**3.** Læg ``||info:change score by -1||`` ind under dem.
+
+```blocks
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    // @highlight
+    if (info.score() > 0) {
+        rumskib.ay = 120
+        rumskib.vy += -30
+        // @highlight
+        info.changeScoreBy(-1)
+    }
+})
+let rumskib: Sprite = null
+```
+
+## Trin 9: Kun ved opsendelsen
+
+Motoren skal kun virke, mens raketten letter (**fase = 1**).
+
+Læg en ny **if**-blok **uden om** den, du har: **fase = 1**.
+
+💡 Træk den nye **if**-blok ud. Træk så den gamle **if**-blok ind i munden på den nye. Læg den nye ind i A-munden.
+
+```blocks
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    // @highlight
     if (fase == 1) {
         if (info.score() > 0) {
+            rumskib.ay = 120
             rumskib.vy += -30
             info.changeScoreBy(-1)
         }
@@ -203,38 +252,63 @@ let rumskib: Sprite = null
 let fase = 0
 ```
 
-## Trin 7: Er du i rummet? 🌌
+## Trin 10: Er du i rummet? 🌌
 
-Når raketten når toppen af skærmen, er den ude af atmosfæren og i rummet.
+Når raketten når toppen af skærmen, er den ude af atmosfæren.
 
-**1.** Find ``||game:on game update||`` fra trin 5. Læg en ny **if**-blok ind i **fase = 1**-blokken, under den første: **rumskib top ≤ 0** (toppen af raketten rammer kanten).
-Sæt den runde ``||sprites:mySprite x||`` ind, og vælg **rumskib** og **top**. Vælg **≤**.
+**1.** Åbn ``||game:Game||``. Træk ``||game:on game update||`` ud. Den tjekker igen og igen. 👄
 
-**2.** Læg disse blokke ind:
-* ``||sprites:set mySprite x to||``: **rumskib**, **ay**, **0** (ingen tyngdekraft i rummet)
-* ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
+**2.** Læg en **if**-blok ind: **fase = 1**.
+
+**3.** Læg en **if**-blok inden i: **rumskib top ≤ 0** (toppen af raketten rammer kanten).
+Sæt den runde ``||sprites:mySprite x||`` ind. Vælg **rumskib** og **top**. Vælg **≤**.
+
+**4.** Læg ``||game:splash||`` ind: **Du er i rummet!**
+
+```blocks
+// @highlight
+game.onUpdate(function () {
+    if (fase == 1) {
+        if (rumskib.top <= 0) {
+            game.splash("Du er i rummet!")
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+```
+
+## Trin 11: Klar til rummet
+
+I rummet er der ingen tyngdekraft, og du skal kunne styre med pilene.
+Læg disse blokke ind under **splash**. 🏷️ Vælg **rumskib**, hvor du kan.
+
+* ``||sprites:set mySprite x to||``: **ay**, **0** (ingen tyngdekraft)
+* ``||sprites:set mySprite x to||``: **vy**, **0** (stå stille)
+* ``||sprites:set mySprite stay in screen||``: **ON**
+* ``||controller:move mySprite with buttons||``
 * ``||scene:set background color to||``: **sort**
 * ``||scene:start screen star field effect||`` ⭐
-* ``||controller:move mySprite with buttons||``: **rumskib**
-* ``||game:splash||``: **Du er i rummet!**
-* ``||variables:set fase to||``: **0**
+* ``||variables:set fase to||``: **0** (nu flyver du)
 
 ```blocks
 game.onUpdate(function () {
     if (fase == 1) {
-        if (rumskib.bottom >= 119) {
-            if (rumskib.vy > 0) {
-                rumskib.vy = 0
-            }
-        }
-        // @highlight
         if (rumskib.top <= 0) {
-            rumskib.ay = 0
-            rumskib.vy = 0
-            scene.setBackgroundColor(15)
-            effects.starField.startScreenEffect()
-            controller.moveSprite(rumskib, 100, 100)
             game.splash("Du er i rummet!")
+            // @highlight
+            rumskib.ay = 0
+            // @highlight
+            rumskib.vy = 0
+            // @highlight
+            rumskib.setStayInScreen(true)
+            // @highlight
+            controller.moveSprite(rumskib, 100, 100)
+            // @highlight
+            scene.setBackgroundColor(15)
+            // @highlight
+            effects.starField.startScreenEffect()
+            // @highlight
             fase = 0
         }
     }
@@ -243,41 +317,42 @@ let rumskib: Sprite = null
 let fase = 0
 ```
 
-## Trin 8: Prøv igen
+## Trin 12: Styrt! Prøv igen 💥
 
-Hvad sker der, hvis brændstoffet slipper op, før du er i rummet?
-Så falder raketten tilbage. Du mister et liv og får nyt brændstof.
+Hvis brændstoffet slipper op for tidligt, falder raketten ned under skærmen.
+Så skal du prøve igen.
 
-Læg en ny **if**-blok nederst i **fase = 1**-blokken: **score ≤ 0**.
-Læg en **if**-blok inden i: **rumskib bottom ≥ 119** (raketten står på jorden). Læg disse blokke ind:
-* ``||game:splash||``: **Ikke nok fart! Prøv igen.**
+**1.** Læg en ny **if**-blok nederst i **fase = 1**-blokken: **rumskib top > 120** (raketten er faldet ud af skærmen).
+
+**2.** Læg disse blokke ind:
+* ``||game:splash||``: **Raketten faldt ned! Prøv igen.**
 * ``||info:change life by -1||``
-* ``||info:set score to||``: **30**
+* ``||info:set score to||``: **30** (nyt brændstof)
+* ``||sprites:set mySprite position to||``: **rumskib**, **x = 80**, **y = 105** (tilbage på rampen)
+* ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **ay**, **0**
 
 ```blocks
 game.onUpdate(function () {
     if (fase == 1) {
-        if (rumskib.bottom >= 119) {
-            if (rumskib.vy > 0) {
-                rumskib.vy = 0
-            }
-        }
         if (rumskib.top <= 0) {
+            game.splash("Du er i rummet!")
             rumskib.ay = 0
             rumskib.vy = 0
+            rumskib.setStayInScreen(true)
+            controller.moveSprite(rumskib, 100, 100)
             scene.setBackgroundColor(15)
             effects.starField.startScreenEffect()
-            controller.moveSprite(rumskib, 100, 100)
-            game.splash("Du er i rummet!")
             fase = 0
         }
         // @highlight
-        if (info.score() <= 0) {
-            if (rumskib.bottom >= 119) {
-                game.splash("Ikke nok fart! Prøv igen.")
-                info.changeLifeBy(-1)
-                info.setScore(30)
-            }
+        if (rumskib.top > 120) {
+            game.splash("Raketten faldt ned! Prøv igen.")
+            info.changeLifeBy(-1)
+            info.setScore(30)
+            rumskib.setPosition(80, 105)
+            rumskib.vy = 0
+            rumskib.ay = 0
         }
     }
 })
@@ -299,8 +374,8 @@ Husk at sætte den tilbage til **120**.
 ## 🔬 Tænk dybere @showdialog
 
 **Snak med din makker:**
+* I trin 6 fløj raketten bare videre, når der ikke var tyngdekraft. Hvorfor stoppede den ikke af sig selv?
 * Hvorfor bruger en rigtig raket det meste af sit brændstof lige i starten?
-* I trin 5 skulle jorden "holde raketten oppe". Hvad er det, der holder dig oppe, når du står på gulvet?
 * Atmosfæren er ca. **100 km** tyk. Månen er ca. **380.000 km** væk. Hvorfor er det sværeste alligevel at komme op gennem de første 100 km?
 
 ## Opsendelse fuldført! @showdialog
