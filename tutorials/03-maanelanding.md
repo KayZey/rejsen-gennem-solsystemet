@@ -117,9 +117,9 @@ Læg disse blokke ind under maaneflade-blokkene. 🏷️ Vælg **rumskib** i dem
 
 **1.** ``||sprites:set mySprite position to||``: **x = 80**, **y = 15**. (Højt oppe.)
 
-**2.** ``||sprites:set mySprite x to||``: **vy**, **0**. (Står stille.)
+**2.** ``||sprites:set mySprite x to||``: **vy (velocity y)**, **0**. (Står stille.)
 
-**3.** ``||sprites:set mySprite x to||``: **ay**, **20**.
+**3.** ``||sprites:set mySprite x to||``: **ay (acceleration y)**, **20**.
 
 🌕 Månens tyngdekraft er **20** i spillet. Jordens er **120**. Det er **6 gange** mindre!
 
@@ -220,7 +220,7 @@ Læg disse blokke ind under ``||game:splash||`` **Styrt!**:
 * ``||info:change life by -1||``
 * ``||scene:camera shake||``
 * ``||sprites:set mySprite position to||``: **rumskib**, **x = 80**, **y = 15**
-* ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **vy (velocity y)**, **0**
 * En **if**-blok: **score < 10**. Inden i: ``||info:set score to||`` **10** (nødbrændstof)
 
 ```blocks
@@ -256,8 +256,8 @@ let fase = 0
 Når du lander blødt, er missionen klaret. Så starter flyvningen mod **Mars**.
 
 Læg disse blokke ind under ``||game:splash||`` **Blød landing!**:
-* ``||sprites:set mySprite x to||``: **rumskib**, **ay**, **0**
-* ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **ay (acceleration y)**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **vy (velocity y)**, **0**
 * ``||sprites:destroy mySprite||``: **maaneflade**
 * ``||controller:move mySprite with buttons||``: **rumskib**, **vx = 100**, **vy = 100**
 * ``||variables:set maal to||``: **2** (Mars)
