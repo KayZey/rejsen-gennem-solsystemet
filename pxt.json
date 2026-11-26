@@ -1,0 +1,20 @@
+{
+    "name": "rejsen-gennem-solsystemet",
+    "version": "0.0.1",
+    "description": "Rejsen gennem solsystemet – skillmap til MakeCode Arcade",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "README.md",
+        "skillmap.md",
+        "tutorials/01-opsendelse.md",
+        "tutorials/02-flyvning-maanen.md",
+        "tutorials/03-maanelanding.md"
+    ],
+    "testFiles": [],
+    "supportedTargets": [
+        "arcade"
+    ],
+    "preferredEditor": "tsprj"
+}
