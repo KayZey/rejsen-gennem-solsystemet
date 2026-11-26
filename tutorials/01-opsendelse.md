@@ -141,7 +141,38 @@ let fase = 1
 rumskib.ay = 120
 ```
 
-## Trin 5: Raketmotoren 🔥
+## Trin 5: Jorden holder raketten
+
+Tyngdekraften trækker hele tiden raketten nedad, også når den står på jorden.
+Jorden skal **holde raketten oppe**, ellers bliver farten nedad bare større og større.
+
+**1.** Åbn ``||game:Game||``. Træk ``||game:on game update||`` ud. Den tjekker igen og igen. 👄
+
+**2.** Læg en **if**-blok ind: **fase = 1**.
+
+**3.** Læg en **if**-blok inden i: **rumskib bottom ≥ 119** (raketten står på jorden).
+Sæt den runde ``||sprites:mySprite x||`` ind, og vælg **rumskib** og **bottom**. Vælg **≥**.
+
+**4.** Læg en **if**-blok inden i: **rumskib vy > 0** (raketten vil nedad).
+
+**5.** Læg ``||sprites:set mySprite x to||`` ind: **rumskib**, **vy**, **0**. (Den står stille.)
+
+```blocks
+// @highlight
+game.onUpdate(function () {
+    if (fase == 1) {
+        if (rumskib.bottom >= 119) {
+            if (rumskib.vy > 0) {
+                rumskib.vy = 0
+            }
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+```
+
+## Trin 6: Raketmotoren 🔥
 
 Hvert tryk på **A** giver raketten et **puf** opad. Det koster 1 brændstof.
 
@@ -172,18 +203,14 @@ let rumskib: Sprite = null
 let fase = 0
 ```
 
-## Trin 6: Er du i rummet? 🌌
+## Trin 7: Er du i rummet? 🌌
 
 Når raketten når toppen af skærmen, er den ude af atmosfæren og i rummet.
 
-**1.** Åbn ``||game:Game||``. Træk ``||game:on game update||`` ud. Den tjekker igen og igen. 👄
-
-**2.** Læg en **if**-blok ind: **fase = 1**.
-
-**3.** Læg en ny **if**-blok inden i: **rumskib top ≤ 0** (toppen af raketten rammer kanten).
+**1.** Find ``||game:on game update||`` fra trin 5. Læg en ny **if**-blok ind i **fase = 1**-blokken, under den første: **rumskib top ≤ 0** (toppen af raketten rammer kanten).
 Sæt den runde ``||sprites:mySprite x||`` ind, og vælg **rumskib** og **top**. Vælg **≤**.
 
-**4.** Læg disse blokke ind:
+**2.** Læg disse blokke ind:
 * ``||sprites:set mySprite x to||``: **rumskib**, **ay**, **0** (ingen tyngdekraft i rummet)
 * ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
 * ``||scene:set background color to||``: **sort**
@@ -193,9 +220,14 @@ Sæt den runde ``||sprites:mySprite x||`` ind, og vælg **rumskib** og **top**. 
 * ``||variables:set fase to||``: **0**
 
 ```blocks
-// @highlight
 game.onUpdate(function () {
     if (fase == 1) {
+        if (rumskib.bottom >= 119) {
+            if (rumskib.vy > 0) {
+                rumskib.vy = 0
+            }
+        }
+        // @highlight
         if (rumskib.top <= 0) {
             rumskib.ay = 0
             rumskib.vy = 0
@@ -211,12 +243,12 @@ let rumskib: Sprite = null
 let fase = 0
 ```
 
-## Trin 7: Prøv igen
+## Trin 8: Prøv igen
 
 Hvad sker der, hvis brændstoffet slipper op, før du er i rummet?
 Så falder raketten tilbage. Du mister et liv og får nyt brændstof.
 
-Læg en ny **if**-blok ind i **fase = 1**-blokken (under den første): **score ≤ 0**.
+Læg en ny **if**-blok nederst i **fase = 1**-blokken: **score ≤ 0**.
 Læg en **if**-blok inden i: **rumskib bottom ≥ 119** (raketten står på jorden). Læg disse blokke ind:
 * ``||game:splash||``: **Ikke nok fart! Prøv igen.**
 * ``||info:change life by -1||``
@@ -225,6 +257,11 @@ Læg en **if**-blok inden i: **rumskib bottom ≥ 119** (raketten står på jord
 ```blocks
 game.onUpdate(function () {
     if (fase == 1) {
+        if (rumskib.bottom >= 119) {
+            if (rumskib.vy > 0) {
+                rumskib.vy = 0
+            }
+        }
         if (rumskib.top <= 0) {
             rumskib.ay = 0
             rumskib.vy = 0
@@ -263,6 +300,7 @@ Husk at sætte den tilbage til **120**.
 
 **Snak med din makker:**
 * Hvorfor bruger en rigtig raket det meste af sit brændstof lige i starten?
+* I trin 5 skulle jorden "holde raketten oppe". Hvad er det, der holder dig oppe, når du står på gulvet?
 * Atmosfæren er ca. **100 km** tyk. Månen er ca. **380.000 km** væk. Hvorfor er det sværeste alligevel at komme op gennem de første 100 km?
 
 ## Opsendelse fuldført! @showdialog

@@ -296,6 +296,11 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 game.onUpdate(function () {
     if (fase == 1) {
+        if (rumskib.bottom >= 119) {
+            if (rumskib.vy > 0) {
+                rumskib.vy = 0
+            }
+        }
         if (rumskib.top <= 0) {
             rumskib.ay = 0
             rumskib.vy = 0
