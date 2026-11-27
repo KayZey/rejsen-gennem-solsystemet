@@ -4,70 +4,60 @@
 
 Du har landet på Månen. Nu går rejsen videre til **Mars**!
 
-Mars er meget længere væk end Månen. Derfor får dit rumskib en **turbo** på **B**. 🚀
-Turbo gør dig **hurtigere**, men bruger **mere brændstof**.
+Mars er meget længere væk end Månen. Du vil gerne flyve **hurtigt**. Men pas på:
+Jo hurtigere du flyver, jo hurtigere kommer asteroiderne imod dig! ☄️
 
 💡 Prøv selv først. Sidder du fast? Så tryk på **pæren**.
 
-## Trin 1: Turbo på B
+## Fart er relativ @showdialog
 
-Find flyvnings-blokken: ``||game:on game update every 1000 ms||``.
+Forestil dig, at du cykler imod regnen. Jo hurtigere du cykler, jo hårdere rammer dråberne dig i ansigtet. 🚲🌧️
 
-**1.** Læg en **if**-blok ind under ``||info:change score by -1||``.
+Sådan er det også i rummet: Når **du** flyver hurtigere, kommer **asteroiderne** hurtigere imod dig.
 
-**2.** Åbn ``||controller:Controller||``. Træk den spidse blok ``||controller:is A button pressed||`` hen over **true**. Skift **A** til **B**.
+Asteroidernes fart skal være: **30 + fart × 15**
 
-**3.** Læg disse blokke ind i **if**:
-* ``||variables:change afstand by 1||``: **-1** (du kommer ekstra hurtigt frem)
-* ``||info:change score by -1||``: **-2** (det koster ekstra brændstof)
+## Trin 1: Jo hurtigere, jo farligere ☄️
 
-Hold **B** nede, mens du flyver. Tæller afstanden hurtigere ned?
+Find asteroide-blokken (``||game:on game update every 1500 ms||``).
+
+I ``||sprites:set asteroide to projectile from side||`` står der **vy = 50**. Byg i stedet **30 + fart × 15**:
+
+**1.** Åbn ``||math:Math||``. Træk ``||math:0 + 0||`` hen over **50**. Skriv **30** i det første hul.
+
+**2.** Træk ``||math:0 × 0||`` ind i det andet hul. Sæt den runde ``||variables:fart||`` ind i det første hul, og skriv **15** i det andet.
+
+Speed op med **B**. Kommer asteroiderne hurtigere?
 
 ```blocks
-game.onUpdateInterval(1000, function () {
+game.onUpdateInterval(1500, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
         // @highlight
-        if (controller.B.isPressed()) {
-            afstand += -1
-            info.changeScoreBy(-2)
-        }
-        rumskib.sayText(afstand, 1000, false)
-        if (info.score() <= 0) {
-            game.splash("Tom for brændstof!")
-            info.changeLifeBy(-1)
-            info.setScore(10)
-        }
-        if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-
-        }
+        asteroide = sprites.createProjectileFromSide(img`
+        . . . e e e e . . .
+        . . e d d d e e . .
+        . e d d c d d d e .
+        e d d d d d c d d e
+        e d c d d d d d d e
+        e d d d d c d d d e
+        e d d c d d d d e .
+        . e d d d d d e e .
+        . . e e d d e e . .
+        . . . . e e e . . .
+        `, 0, 50)
+        asteroide.x = randint(10, 150)
+        asteroide.setKind(SpriteKind.Enemy)
     }
 })
-let rumskib: Sprite = null
 let fase = 0
-let afstand = 0
+let asteroide: Sprite = null
 ```
-
-## Regn efter 🧮 @showdialog
-
-**Uden turbo:** Du flyver **1** afstand i sekundet og bruger **1** brændstof.
-**Med turbo:** Du flyver **2** afstand i sekundet og bruger **3** brændstof.
-
-Turen til Mars er **40** lang.
-
-* Hvor mange sekunder tager turen **uden** turbo? Og **med** turbo?
-* Hvor meget brændstof bruger du **uden** turbo? Og **med** turbo?
-
-💡 **tid = strækning ÷ fart**
 
 ## Trin 2: Fremme ved Mars 🔴
 
 Nu skal ankomst-blokken også kende Mars.
 
-Find **ankomst-blokken** (**if afstand ≤ 0**). Læg en ny **if**-blok ind **under** **maal = 1**-blokken: **maal = 2**.
+Find **ankomst-blokken** (**if afstand ≤ 0**). Under **else** ligger **maal = 1**-blokken. Læg en ny **if**-blok ind **under** den: **maal = 2**.
 
 Læg disse blokke ind:
 * ``||game:splash||``: **Du er fremme ved Mars!**
@@ -76,25 +66,25 @@ Læg disse blokke ind:
 ```blocks
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        if (controller.B.isPressed()) {
-            afstand += -1
-            info.changeScoreBy(-2)
-        }
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
             info.changeLifeBy(-1)
             info.setScore(10)
         }
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            // @highlight
-            if (maal == 2) {
-                game.splash("Du er fremme ved Mars!")
-                fase = 3
+            if (fart > 2) {
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                // @highlight
+                if (maal == 2) {
+                    game.splash("Du er fremme ved Mars!")
+                    fase = 3
+                }
             }
         }
     }
@@ -103,23 +93,36 @@ let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
 let maal = 0
+let fart = 0
 ```
 
-## 🔬 Forsøg: Turbo eller ej? @showdialog
+## Planlæg rejsen 🧮 @showdialog
 
-Lav forsøget sammen med din makker. Brug et stopur.
+Turen til Mars er **40** lang. Du starter med farten fra Månen. **tid = strækning ÷ fart**
 
-**1.** Flyv fra Månen til Mars **uden** turbo. Hvor lang tid tager det? Hvor meget brændstof havde I, da I startede og sluttede?
+Udfyld sammen med din makker:
 
-**2.** Prøv igen **med** turbo hele vejen.
+| Fart | Tid | Brændstof til at speede op og bremse | Asteroidernes fart |
+|---|---|---|---|
+| 1 | ? | ? | 45 |
+| 2 | ? | ? | ? |
+| 4 | ? | ? | ? |
 
-**3.** Passer jeres målinger med jeres udregninger? Hvad gjorde asteroiderne og dunkene ved regnestykket?
+Hvilken fart vil I vælge? Hvorfor?
+
+## 🔬 Forsøg: Test jeres plan @showdialog
+
+**1.** Flyv til Mars med den fart, I valgte. Brug et stopur.
+
+**2.** Skriv ned: Hvor lang tid tog det? Hvor meget brændstof brugte I? Hvor mange liv mistede I?
+
+**3.** Prøv en anden fart. Hvilken plan var bedst? Passede jeres udregninger?
 
 ## 🔬 Tænk dybere @showdialog
 
 **Snak med din makker:**
-* Hvornår er det smart at bruge turbo, og hvornår er det ikke?
-* En rigtig rejse til Mars tager ca. **7 måneder**. Hvorfor tror I, man ikke bare flyver hurtigere?
+* Hvorfor er det farligere at flyve hurtigt?
+* En rigtig rejse til Mars tager ca. **7 måneder**. Hvorfor tror I, man ikke bare flyver meget hurtigere? (Tænk på brændstof til at **bremse**.)
 
 ## Flyvning fuldført! @showdialog
 
@@ -132,6 +135,7 @@ let asteroide: Sprite = null
 let dunk: Sprite = null
 let maal = 0
 let afstand = 0
+let fart = 0
 let maaneflade: Sprite = null
 scene.setBackgroundColor(9)
 let rumskib = sprites.create(img`
@@ -167,6 +171,22 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
             info.changeScoreBy(-1)
         }
     }
+    if (fase == 0) {
+        if (info.score() > 0) {
+            if (fart > 0) {
+                fart += -1
+                info.changeScoreBy(-1)
+            }
+        }
+    }
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 0) {
+        if (info.score() > 0) {
+            fart += 1
+            info.changeScoreBy(-1)
+        }
+    }
 })
 game.onUpdate(function () {
     if (fase == 1) {
@@ -181,6 +201,7 @@ game.onUpdate(function () {
             fase = 0
             maal = 1
             afstand = 20
+            fart = 1
         }
         if (rumskib.top > 120) {
             game.splash("Raketten faldt ned! Prøv igen.")
@@ -260,48 +281,52 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSpr
 })
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
             info.changeLifeBy(-1)
             info.setScore(10)
         }
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            if (maal == 1) {
-                game.splash("Du er fremme ved Månen!")
-                game.splash("Mission: Land blødt!")
-                fase = 2
-                maaneflade = sprites.create(img`
-                . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
-                . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b b b c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b c c c c c c c b c b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                `, SpriteKind.Player)
-                maaneflade.setPosition(80, 110)
-                rumskib.setPosition(80, 15)
-                rumskib.vy = 0
-                rumskib.ay = 20
-                controller.moveSprite(rumskib, 50, 0)
+            if (fart > 2) {
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                if (maal == 1) {
+                    game.splash("Du er fremme ved Månen!")
+                    game.splash("Mission: Land blødt!")
+                    fase = 2
+                    maaneflade = sprites.create(img`
+                    . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
+                    . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b b b c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b c c c c c c c b c b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    `, SpriteKind.Player)
+                    maaneflade.setPosition(80, 110)
+                    rumskib.setPosition(80, 15)
+                    rumskib.vy = 0
+                    rumskib.ay = 20
+                    controller.moveSprite(rumskib, 50, 0)
+                }
             }
         }
     }

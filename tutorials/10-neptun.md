@@ -24,13 +24,8 @@ Find **ankomst-blokken**. Læg en ny **if**-blok ind nederst: **maal = 7**. Læg
 ```blocks
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        if (controller.B.isPressed()) {
-            afstand += -1
-            info.changeScoreBy(-2)
-        }
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             // @highlight
             game.splash("Tom for brændstof!")
@@ -38,21 +33,27 @@ game.onUpdateInterval(1000, function () {
             info.setScore(10)
         }
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            if (maal == 7) {
+            if (fart > 2) {
                 // @highlight
-                game.splash("Du er fremme ved Neptun!")
-                // @highlight
-                game.splash("Mission: Saml 5 målinger i stormen!")
-                // @highlight
-                fase = 8
-                // @highlight
-                scene.setBackgroundColor(8)
-                // @highlight
-                maalinger = 0
-                // @highlight
-                vind = 0
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                if (maal == 7) {
+                    // @highlight
+                    game.splash("Du er fremme ved Neptun!")
+                    // @highlight
+                    game.splash("Mission: Saml 5 målinger i stormen!")
+                    // @highlight
+                    fase = 8
+                    // @highlight
+                    scene.setBackgroundColor(8)
+                    // @highlight
+                    maalinger = 0
+                    // @highlight
+                    vind = 0
+                }
             }
         }
     }
@@ -61,6 +62,7 @@ let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
 let maal = 0
+let fart = 0
 let maalinger = 0
 let vind = 0
 ```
@@ -74,41 +76,41 @@ let vind = 0
 ```blocks
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        if (controller.B.isPressed()) {
-            afstand += -1
-            info.changeScoreBy(-2)
-        }
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
             info.changeLifeBy(-1)
             info.setScore(10)
         }
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            if (maal == 7) {
-                game.splash("Du er fremme ved Neptun!")
-                game.splash("Mission: Saml 5 målinger i stormen!")
-                fase = 8
-                scene.setBackgroundColor(8)
-                maalinger = 0
-                vind = 0
-                // @highlight
-                for (let index = 0; index < 5; index++) {
-                    maaling = sprites.create(img`
-                        . . . 5 5 . . .
-                        . . 5 1 1 5 . .
-                        b b 5 1 1 5 b b
-                        b c 5 5 5 5 c b
-                        b c b 5 5 b c b
-                        b b . 5 5 . b b
-                        . . . 5 5 . . .
-                        . . . 5 5 . . .
-                        `, SpriteKind.Projectile)
-                    maaling.setPosition(randint(10, 150), randint(10, 110))
+            if (fart > 2) {
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                if (maal == 7) {
+                    game.splash("Du er fremme ved Neptun!")
+                    game.splash("Mission: Saml 5 målinger i stormen!")
+                    fase = 8
+                    scene.setBackgroundColor(8)
+                    maalinger = 0
+                    vind = 0
+                    // @highlight
+                    for (let index = 0; index < 5; index++) {
+                        maaling = sprites.create(img`
+                            . . . 5 5 . . .
+                            . . 5 1 1 5 . .
+                            b b 5 1 1 5 b b
+                            b c 5 5 5 5 c b
+                            b c b 5 5 b c b
+                            b b . 5 5 . b b
+                            . . . 5 5 . . .
+                            . . . 5 5 . . .
+                            `, SpriteKind.Projectile)
+                        maaling.setPosition(randint(10, 150), randint(10, 110))
+                    }
                 }
             }
         }
@@ -118,6 +120,7 @@ let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
 let maal = 0
+let fart = 0
 let maalinger = 0
 let vind = 0
 let maaling: Sprite = null
@@ -209,6 +212,7 @@ let asteroide: Sprite = null
 let dunk: Sprite = null
 let maal = 0
 let afstand = 0
+let fart = 0
 let maaneflade: Sprite = null
 let batteri = 0
 let storm = 0
@@ -257,6 +261,22 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
             info.changeScoreBy(-1)
         }
     }
+    if (fase == 0) {
+        if (info.score() > 0) {
+            if (fart > 0) {
+                fart += -1
+                info.changeScoreBy(-1)
+            }
+        }
+    }
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 0) {
+        if (info.score() > 0) {
+            fart += 1
+            info.changeScoreBy(-1)
+        }
+    }
 })
 game.onUpdate(function () {
     if (fase == 1) {
@@ -271,6 +291,7 @@ game.onUpdate(function () {
             fase = 0
             maal = 1
             afstand = 20
+            fart = 1
         }
         if (rumskib.top > 120) {
             game.splash("Raketten faldt ned! Prøv igen.")
@@ -362,154 +383,154 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSpr
 })
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        if (controller.B.isPressed()) {
-            afstand += -1
-            info.changeScoreBy(-2)
-        }
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
             info.changeLifeBy(-1)
             info.setScore(10)
         }
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            if (maal == 1) {
-                game.splash("Du er fremme ved Månen!")
-                game.splash("Mission: Land blødt!")
-                fase = 2
-                maaneflade = sprites.create(img`
-                . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
-                . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b b b c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b c c c c c c c b c b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
-                `, SpriteKind.Player)
-                maaneflade.setPosition(80, 110)
-                rumskib.setPosition(80, 15)
-                rumskib.vy = 0
-                rumskib.ay = 20
-                controller.moveSprite(rumskib, 50, 0)
-            }
-            if (maal == 2) {
-                game.splash("Du er fremme ved Mars!")
-                game.splash("Mission: Saml 5 stenprøver!")
-                fase = 3
-                scene.setBackgroundColor(4)
-                batteri = 20
-                storm = 0
-                rumskib.setPosition(10, 60)
-                proever = 0
-                for (let index = 0; index < 6; index++) {
-                    klippe = sprites.create(img`
-                        . . f f f f . .
-                        . f e e e e f .
-                        f e e d e e e f
-                        f e e e e d e f
-                        f e d e e e e f
-                        f e e e e e e f
-                        . f e e e e f .
-                        . . f f f f . .
+            if (fart > 2) {
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                if (maal == 1) {
+                    game.splash("Du er fremme ved Månen!")
+                    game.splash("Mission: Land blødt!")
+                    fase = 2
+                    maaneflade = sprites.create(img`
+                    . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
+                    . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b b b b b b b b b . . . . . . . b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c c c b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c c c b b b b b b b b b b b b b b b b c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b c c c c c c c b c b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b c b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b
+                    `, SpriteKind.Player)
+                    maaneflade.setPosition(80, 110)
+                    rumskib.setPosition(80, 15)
+                    rumskib.vy = 0
+                    rumskib.ay = 20
+                    controller.moveSprite(rumskib, 50, 0)
+                }
+                if (maal == 2) {
+                    game.splash("Du er fremme ved Mars!")
+                    game.splash("Mission: Saml 5 stenprøver!")
+                    fase = 3
+                    scene.setBackgroundColor(4)
+                    batteri = 20
+                    storm = 0
+                    rumskib.setPosition(10, 60)
+                    proever = 0
+                    for (let index = 0; index < 6; index++) {
+                        klippe = sprites.create(img`
+                            . . f f f f . .
+                            . f e e e e f .
+                            f e e d e e e f
+                            f e e e e d e f
+                            f e d e e e e f
+                            f e e e e e e f
+                            . f e e e e f .
+                            . . f f f f . .
+                            `, SpriteKind.Enemy)
+                        klippe.setPosition(randint(40, 150), randint(10, 110))
+                    }
+                    proeve = sprites.create(img`
+                        . . 9 9 . .
+                        . 9 1 9 9 .
+                        9 9 9 6 9 9
+                        9 6 9 9 1 9
+                        . 9 9 9 9 .
+                        . . 9 9 . .
+                        `, SpriteKind.Projectile)
+                    proeve.setPosition(randint(40, 150), randint(10, 110))
+                }
+                if (maal == 3) {
+                    game.splash("Du er ved asteroidebæltet!")
+                    game.splash("Mission: Hold ud i 20 sekunder!")
+                    fase = 4
+                    info.startCountdown(20)
+                }
+                if (maal == 4) {
+                    game.splash("Du er fremme ved Jupiter!")
+                    game.splash("Mission: Besøg de 4 store måner!")
+                    fase = 5
+                    scene.setBackgroundColor(13)
+                    rumskib.setPosition(80, 20)
+                    maaner = 0
+                    for (let index = 0; index < 4; index++) {
+                        maane = sprites.create(img`
+                            . . d d d d . .
+                            . d 1 d d d d .
+                            d d d d c d d d
+                            d c d d d d 1 d
+                            d d d 1 d d d d
+                            d d c d d c d d
+                            . d d d d d d .
+                            . . d d d d . .
+                            `, SpriteKind.Projectile)
+                        maane.setPosition(randint(10, 150), randint(10, 90))
+                    }
+                    plet = sprites.create(img`
+                        . . . . 2 2 2 2 2 2 2 2 2 2 2 2 . . . .
+                        . . 2 2 2 4 4 4 4 4 4 4 4 4 4 2 2 2 . .
+                        . 2 2 4 4 4 2 2 2 2 2 2 2 2 4 4 4 2 2 .
+                        2 2 4 4 2 2 2 4 4 4 4 4 4 2 2 2 4 4 2 2
+                        2 4 4 2 2 4 4 4 2 2 2 2 4 4 4 2 2 4 4 2
+                        2 4 4 2 2 4 4 4 2 2 2 2 4 4 4 2 2 4 4 2
+                        2 2 4 4 2 2 2 4 4 4 4 4 4 2 2 2 4 4 2 2
+                        . 2 2 4 4 4 2 2 2 2 2 2 2 2 4 4 4 2 2 .
+                        . . 2 2 2 4 4 4 4 4 4 4 4 4 4 2 2 2 . .
+                        . . . . 2 2 2 2 2 2 2 2 2 2 2 2 . . . .
                         `, SpriteKind.Enemy)
-                    klippe.setPosition(randint(40, 150), randint(10, 110))
+                    plet.setPosition(80, 80)
+                    plet.setVelocity(40, 0)
+                    plet.setBounceOnWall(true)
                 }
-                proeve = sprites.create(img`
-                    . . 9 9 . .
-                    . 9 1 9 9 .
-                    9 9 9 6 9 9
-                    9 6 9 9 1 9
-                    . 9 9 9 9 .
-                    . . 9 9 . .
-                    `, SpriteKind.Projectile)
-                proeve.setPosition(randint(40, 150), randint(10, 110))
-            }
-            if (maal == 3) {
-                game.splash("Du er ved asteroidebæltet!")
-                game.splash("Mission: Hold ud i 20 sekunder!")
-                fase = 4
-                info.startCountdown(20)
-            }
-            if (maal == 4) {
-                game.splash("Du er fremme ved Jupiter!")
-                game.splash("Mission: Besøg de 4 store måner!")
-                fase = 5
-                scene.setBackgroundColor(13)
-                rumskib.setPosition(80, 20)
-                maaner = 0
-                for (let index = 0; index < 4; index++) {
-                    maane = sprites.create(img`
-                        . . d d d d . .
-                        . d 1 d d d d .
-                        d d d d c d d d
-                        d c d d d d 1 d
-                        d d d 1 d d d d
-                        d d c d d c d d
-                        . d d d d d d .
-                        . . d d d d . .
-                        `, SpriteKind.Projectile)
-                    maane.setPosition(randint(10, 150), randint(10, 90))
+                if (maal == 5) {
+                    game.splash("Du er fremme ved Saturn!")
+                    game.splash("Mission: Flyv gennem 6 isringe!")
+                    fase = 6
+                    rumskib.setPosition(80, 100)
+                    ringe = 0
                 }
-                plet = sprites.create(img`
-                    . . . . 2 2 2 2 2 2 2 2 2 2 2 2 . . . .
-                    . . 2 2 2 4 4 4 4 4 4 4 4 4 4 2 2 2 . .
-                    . 2 2 4 4 4 2 2 2 2 2 2 2 2 4 4 4 2 2 .
-                    2 2 4 4 2 2 2 4 4 4 4 4 4 2 2 2 4 4 2 2
-                    2 4 4 2 2 4 4 4 2 2 2 2 4 4 4 2 2 4 4 2
-                    2 4 4 2 2 4 4 4 2 2 2 2 4 4 4 2 2 4 4 2
-                    2 2 4 4 2 2 2 4 4 4 4 4 4 2 2 2 4 4 2 2
-                    . 2 2 4 4 4 2 2 2 2 2 2 2 2 4 4 4 2 2 .
-                    . . 2 2 2 4 4 4 4 4 4 4 4 4 4 2 2 2 . .
-                    . . . . 2 2 2 2 2 2 2 2 2 2 2 2 . . . .
-                    `, SpriteKind.Enemy)
-                plet.setPosition(80, 80)
-                plet.setVelocity(40, 0)
-                plet.setBounceOnWall(true)
-            }
-            if (maal == 5) {
-                game.splash("Du er fremme ved Saturn!")
-                game.splash("Mission: Flyv gennem 6 isringe!")
-                fase = 6
-                rumskib.setPosition(80, 100)
-                ringe = 0
-            }
-            if (maal == 6) {
-                game.splash("Du er fremme ved Uranus!")
-                game.splash("Uranus ligger ned. Styringen er drejet!")
-                game.splash("Mission: Saml 5 iskrystaller!")
-                fase = 7
-                scene.setBackgroundColor(6)
-                controller.moveSprite(rumskib, 0, 0)
-                rumskib.setVelocity(0, 0)
-                krystaller = 0
-                for (let index = 0; index < 5; index++) {
-                    krystal = sprites.create(img`
-                        . . . 9 . . .
-                        . . 9 1 9 . .
-                        . 9 1 9 9 9 .
-                        9 1 9 9 9 6 9
-                        . 9 9 9 6 9 .
-                        . . 9 6 9 . .
-                        . . . 9 . . .
-                        `, SpriteKind.Projectile)
-                    krystal.setPosition(randint(10, 150), randint(10, 110))
+                if (maal == 6) {
+                    game.splash("Du er fremme ved Uranus!")
+                    game.splash("Uranus ligger ned. Styringen er drejet!")
+                    game.splash("Mission: Saml 5 iskrystaller!")
+                    fase = 7
+                    scene.setBackgroundColor(6)
+                    controller.moveSprite(rumskib, 0, 0)
+                    rumskib.setVelocity(0, 0)
+                    krystaller = 0
+                    for (let index = 0; index < 5; index++) {
+                        krystal = sprites.create(img`
+                            . . . 9 . . .
+                            . . 9 1 9 . .
+                            . 9 1 9 9 9 .
+                            9 1 9 9 9 6 9
+                            . 9 9 9 6 9 .
+                            . . 9 6 9 . .
+                            . . . 9 . . .
+                            `, SpriteKind.Projectile)
+                        krystal.setPosition(randint(10, 150), randint(10, 110))
+                    }
                 }
             }
         }

@@ -1,6 +1,6 @@
 {
     "name": "rejsen-gennem-solsystemet",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Rejsen gennem solsystemet – skillmap til MakeCode Arcade",
     "dependencies": {
         "device": "*"

@@ -4,23 +4,28 @@
 
 Du er i rummet! Nu skal du flyve til **Månen**. 🌕
 
-Undervejs kommer der **asteroider** ☄️ og **brændstofdunke** ⛽.
-Flyvningen bruger brændstof. Hvis det slipper op, mister du et liv.
+Du styrer selv **farten**:
+* **B** = speed op 🔥
+* **A** = brems 🛑
 
-Over dit rumskib kan du se, hvor langt der er tilbage.
+Begge dele koster **brændstof**. Undervejs kommer der **asteroider** ☄️ og **brændstofdunke** ⛽.
+Og husk: Når du når Månen, skal du have **bremset**, ellers flyver du forbi!
 
 💡 Prøv selv først. Sidder du fast? Så tryk på **pæren**.
 
 ## Trin 1: Hvor skal du hen?
 
-To nye variabler skal huske rejsen:
+Tre nye variabler skal huske rejsen:
 * **maal** er stedet, du flyver hen til. **1** betyder Månen.
 * **afstand** er, hvor langt der er tilbage.
+* **fart** er, hvor hurtigt du flyver.
 
-**1.** Lav de to variabler i ``||variables:Variables||``: **maal** og **afstand**.
+**1.** Lav de tre variabler i ``||variables:Variables||``: **maal**, **afstand** og **fart**.
 
-**2.** Find **rumskib top ≤ 0**-blokken (der hvor du kommer ud i rummet).
-Læg ``||variables:set maal to||`` (**1**) og ``||variables:set afstand to||`` (**20**) ind nederst.
+**2.** Find **rumskib top ≤ 0**-blokken (der hvor du kommer ud i rummet). Læg disse blokke ind nederst:
+* ``||variables:set maal to||``: **1**
+* ``||variables:set afstand to||``: **20**
+* ``||variables:set fart to||``: **1**
 
 ```blocks
 game.onUpdate(function () {
@@ -38,13 +43,16 @@ game.onUpdate(function () {
             maal = 1
             // @highlight
             afstand = 20
+            // @highlight
+            fart = 1
         }
     }
 })
 let rumskib: Sprite = null
 let fase = 0
-let maal = 0
 let afstand = 0
+let fart = 0
+let maal = 0
 ```
 
 ## Trin 2: Asteroider ☄️
@@ -152,16 +160,26 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSpr
 })
 ```
 
-## Trin 6: Flyvningen 🧭
+## Sådan flyver et rumskib @showdialog
 
-Hvert sekund kommer du tættere på. Og hvert sekund bruger du brændstof.
+Husker du opsendelsen? Uden tyngdekraft fløj raketten bare **videre af sig selv**. 🚀
+
+Sådan er det også i rummet:
+* Når rumskibet flyver, **bliver det ved** med samme fart. Det koster **intet** brændstof.
+* Motoren bruges kun til at **speede op** og **bremse**. Det koster brændstof.
+
+Hvert sekund kommer du **fart** tættere på Månen. Med fart 3 kommer du altså 3 tættere hvert sekund.
+
+## Trin 6: Flyvningen 🧭
 
 **1.** En ny ``||game:on game update every 500 ms||``: **1000** (1 sekund). Med en **if**-blok: **fase = 0**.
 
-**2.** Læg disse blokke ind i **if**:
-* ``||variables:change afstand by 1||``: **-1**
-* ``||info:change score by -1||`` (brændstof bruges)
-* ``||sprites:mySprite say :) for 500 ms||``: **rumskib**. Sæt den runde ``||variables:afstand||`` ind på **:)**. Skriv **1000** ms.
+**2.** Læg ``||variables:set afstand to||`` ind i **if**. Byg **afstand − fart**:
+Åbn ``||math:Math||``. Træk ``||math:0 - 0||`` ind. Sæt den runde ``||variables:afstand||`` i det første hul og ``||variables:fart||`` i det andet.
+
+**3.** Læg ``||sprites:mySprite say :) for 500 ms||`` ind: **rumskib**, **1000** ms.
+Rumskibet skal vise både afstand og fart. Åbn ``||text:Text||`` (under **Advanced**), og træk ``||text:join||`` ind på **:)**.
+Klik på **+**, så der er 3 huller: ``||variables:afstand||``, teksten **" fart:"** og ``||variables:fart||``.
 
 Flyv rundt. Tæller afstanden ned?
 
@@ -169,29 +187,92 @@ Flyv rundt. Tæller afstanden ned?
 // @highlight
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
     }
 })
 let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
+let fart = 0
 ```
 
-## Trin 7: Tom for brændstof
+## Trin 7: Speed op 🔥
 
-Læg en **if**-blok ind i flyvnings-blokken: **score ≤ 0**. Læg disse blokke ind:
+**1.** Åbn ``||controller:Controller||``. Træk ``||controller:on A button pressed||`` ud. Skift **A** til **B**.
+
+**2.** Læg en **if**-blok ind: **fase = 0**. Inden i: en **if**-blok: **score > 0** (der er brændstof).
+
+**3.** Læg disse blokke ind i den inderste **if**:
+* ``||variables:change fart by 1||``
+* ``||info:change score by -1||``
+
+Tryk på **B** et par gange. Stiger farten? Hvad sker der med asteroiderne?
+
+```blocks
+// @highlight
+controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 0) {
+        if (info.score() > 0) {
+            fart += 1
+            info.changeScoreBy(-1)
+        }
+    }
+})
+let fase = 0
+let fart = 0
+```
+
+## Trin 8: Brems 🛑
+
+Bremsen er raketmotoren på **A**, men nu i rummet (**fase = 0**).
+
+**1.** Find ``||controller:on A button pressed||`` fra opsendelsen.
+
+**2.** Højreklik på **if fase = 1**-blokken, og vælg **Duplicate**. Læg kopien ind i A-munden under den første. Skift **1** til **0**.
+
+**3.** I kopien: Slet blokkene **set rumskib ay** og **change rumskib vy**. Læg i stedet en **if**-blok ind: **fart > 0** (man kan ikke bremse mere end til 0).
+
+**4.** Inden i **fart > 0**: ``||variables:change fart by 1||`` med **-1**. Flyt ``||info:change score by -1||`` herind.
+
+```blocks
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 1) {
+        if (info.score() > 0) {
+            rumskib.ay = 120
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
+    // @highlight
+    if (fase == 0) {
+        if (info.score() > 0) {
+            if (fart > 0) {
+                fart += -1
+                info.changeScoreBy(-1)
+            }
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let fart = 0
+```
+
+## Trin 9: Tom for brændstof
+
+Hvis brændstoffet slipper op, kan du hverken speede op eller bremse. Så får du nødbrændstof, men det koster et liv.
+
+Læg en **if**-blok ind i flyvnings-blokken (**on game update every 1000 ms**): **score ≤ 0**. Inden i:
 * ``||game:splash||``: **Tom for brændstof!**
 * ``||info:change life by -1||``
-* ``||info:set score to||``: **10** (nødbrændstof)
+* ``||info:set score to||``: **10**
 
 ```blocks
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         // @highlight
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
@@ -203,33 +284,39 @@ game.onUpdateInterval(1000, function () {
 let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
+let fart = 0
 ```
 
 ## Ankomst-blokken @showdialog
 
-Nu skal spillet vide, hvad der sker, når **afstand** når **0**.
+Når **afstand** når **0**, er du ved Månen. Men kun hvis du har **bremset**! 🛑
 
-Det bygger vi i en **ankomst-blok**. 🛬
-Den bliver vigtig, for hver gang du når en ny planet, lægger du en ny **hvis maal = …**-blok ind i den.
+* Er **fart større end 2**, flyver du **forbi**. Så må du vende om, og der kommer **10** ekstra afstand på.
+* Er farten **2 eller mindre**, er du **fremme**. 🌕
 
-## Trin 8: Fremme ved Månen 🌕
+Det bygger vi i en **ankomst-blok**. Den bliver vigtig: Hver gang du når en ny planet, lægger du en ny **hvis maal = …**-blok ind i den.
 
-**1.** Læg en **if**-blok ind i flyvnings-blokken: **afstand ≤ 0**. Det er **ankomst-blokken**.
+## Trin 10: Fremme ved Månen 🌕
 
-**2.** Ryd skærmen: To ``||sprites:destroy all sprites of kind||``: **Enemy** og **Food**.
+**1.** Læg en **if**-blok ind nederst i flyvnings-blokken: **afstand ≤ 0**. Det er **ankomst-blokken**.
 
-**3.** Læg en **if**-blok ind under: **maal = 1** (Månen). Læg disse blokke ind:
-* ``||game:splash||``: **Du er fremme ved Månen!**
-* ``||variables:set fase to||``: **2**
+**2.** Læg en ``||logic:if true then else||`` ind i den: **fart > 2**.
 
-Flyv hele vejen. Kommer du frem?
+**3.** Øverst (for hurtigt):
+* ``||game:splash||``: **For hurtigt! Du fløj forbi.**
+* ``||variables:set afstand to||``: **10**
+
+**4.** Under **else** (fremme):
+* To ``||sprites:destroy all sprites of kind||``: **Enemy** og **Food** (ryd skærmen)
+* En **if**-blok: **maal = 1**. Inden i: ``||game:splash||`` **Du er fremme ved Månen!** og ``||variables:set fase to||`` **2**
+
+Flyv hele vejen. Kan du bremse i tide?
 
 ```blocks
 game.onUpdateInterval(1000, function () {
     if (fase == 0) {
-        afstand += -1
-        info.changeScoreBy(-1)
-        rumskib.sayText(afstand, 1000, false)
+        afstand = afstand - fart
+        rumskib.sayText("" + afstand + " fart:" + fart, 1000, false)
         if (info.score() <= 0) {
             game.splash("Tom for brændstof!")
             info.changeLifeBy(-1)
@@ -237,11 +324,16 @@ game.onUpdateInterval(1000, function () {
         }
         // @highlight
         if (afstand <= 0) {
-            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-            if (maal == 1) {
-                game.splash("Du er fremme ved Månen!")
-                fase = 2
+            if (fart > 2) {
+                game.splash("For hurtigt! Du fløj forbi.")
+                afstand = 10
+            } else {
+                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+                if (maal == 1) {
+                    game.splash("Du er fremme ved Månen!")
+                    fase = 2
+                }
             }
         }
     }
@@ -249,14 +341,24 @@ game.onUpdateInterval(1000, function () {
 let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
+let fart = 0
 let maal = 0
 ```
+
+## Regn efter 🧮 @showdialog
+
+Månen er **20** væk. **tid = strækning ÷ fart**
+
+* Hvor lang tid tager turen med **fart 1**? Og med **fart 4**?
+* Du starter med fart 1. Hvor meget brændstof koster det at speede op til **fart 4** og bremse ned til **fart 2** igen?
+* Hvad er bedst: hurtigt og dyrt, eller langsomt og billigt? Hvad betyder asteroiderne for jeres valg?
 
 ## 🔬 Tænk dybere @showdialog
 
 **Snak med din makker:**
-* Hvorfor bruger rumskibet brændstof hele tiden i jeres spil? Bruger et rigtigt rumskib brændstof hele vejen til Månen? Hvorfor eller hvorfor ikke?
-* Månen er ca. **380.000 km** væk. Apollo-astronauterne var ca. **3 dage** om turen. Hvor mange km fløj de i timen? (Brug lommeregner.)
+* Hvorfor bruger rumskibet **ikke** brændstof, når det bare flyver ligeud?
+* Hvorfor skal man bruge lige så meget brændstof på at **bremse** som på at speede op?
+* Apollo-astronauterne var ca. **3 dage** om at flyve de ca. **380.000 km** til Månen. Hvor mange km fløj de i timen? (Brug lommeregner.)
 
 ## Flyvning fuldført! @showdialog
 
