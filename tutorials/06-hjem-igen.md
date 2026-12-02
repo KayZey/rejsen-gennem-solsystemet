@@ -4,14 +4,13 @@
 
 Missionen på Månen er klaret. Nu skal du **hjem til Jorden**!
 
-Den sværeste del er turen **ned gennem atmosfæren**:
-* Jordens **tyngdekraft** trækker dig hurtigere og hurtigere ned.
-* Flyver du for hurtigt gennem luften, bliver **varmeskjoldet** meget varmt. 🔥
-* Tæt på Jorden skal du folde **faldskærmen** ud. 🪂
+Turen ned gennem **atmosfæren** har tre dele:
 
-**A** = brems 🛑 **B** = faldskærm 🪂
+**1. Højt oppe** (mørkeblå himmel): Du kommer **meget hurtigt** fra rummet. Luften gnider mod rumskibet, så det bliver **varmt**. 🔥 Brems med **A**!
 
-**fase = 5** betyder, at du flyver hjem.
+**2. Tæt på havet** (lyseblå himmel): Luften er **tykkere**. Nu kan du folde **faldskærmen** ud med **B**. 🪂
+
+**3. Plask!** Med faldskærm lander du blødt i havet. 🌊
 
 💡 Prøv selv først. Sidder du fast? Så tryk på **pæren**.
 
@@ -25,9 +24,9 @@ Find **maalinger = 5**-blokken i saml-blokken. Læg disse blokke ind **under** `
 
 **3.** ``||scene:end screen effect||`` (stjernerne forsvinder).
 
-**4.** ``||scene:set background color to||``: **lyseblå**. Du er i Jordens atmosfære.
+**4.** ``||scene:set background color to||``: **mørkeblå**. Du er højt oppe i atmosfæren.
 
-**5.** ``||sprites:set mySprite position to||``: **rumskib**, **x = 80**, **y = 50**.
+**5.** ``||sprites:set mySprite position to||``: **rumskib**, **x = 80**, **y = 10**.
 
 ```blocks
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Projectile, function (sprite, otherSprite) {
@@ -48,9 +47,9 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Projectile, function (sprite, ot
             // @highlight
             effects.starField.endScreenEffect()
             // @highlight
-            scene.setBackgroundColor(9)
+            scene.setBackgroundColor(8)
             // @highlight
-            rumskib.setPosition(80, 50)
+            rumskib.setPosition(80, 10)
         }
     }
     if (fase == 3) {
@@ -59,7 +58,6 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Projectile, function (sprite, ot
             game.splash("Du har samlet 5 månesten!")
             info.changeLifeBy(1)
             fase = 4
-            // @highlight
             game.splash("Mission: Mål temperaturen 5 steder!")
             temp = 20
             maalinger = 0
@@ -134,14 +132,13 @@ let maaneflade: Sprite = null
 let rumskib: Sprite = null
 ```
 
-## Trin 2: Klar til landing
+## Trin 2: Fart på fra rummet
 
 Læg disse blokke ind under positions-blokken:
-* ``||info:set score to||`` **15** (brændstof til at bremse)
-* Ny variabel: **hoejde**. ``||variables:set hoejde to||`` **60** (km over havet)
-* ``||variables:set fart to||`` **3**
+* ``||sprites:set mySprite x to||``: **rumskib**, **vy (velocity y)**, **50**. Du kommer med høj fart!
+* ``||sprites:set mySprite x to||``: **rumskib**, **ay (acceleration y)**, **20**. Tyngdekraften trækker.
+* ``||info:set score to||`` **10** (brændstof til at bremse)
 * Ny variabel: **varme**. ``||variables:set varme to||`` **0**
-* Ny variabel: **faldskaerm**. ``||variables:set faldskaerm to||`` **0** (0 = ikke ude endnu)
 
 ```blocks
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Projectile, function (sprite, otherSprite) {
@@ -157,18 +154,16 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Projectile, function (sprite, ot
             sprites.destroy(astronaut)
             sprites.destroy(maaneflade)
             effects.starField.endScreenEffect()
-            scene.setBackgroundColor(9)
-            rumskib.setPosition(80, 50)
+            scene.setBackgroundColor(8)
+            rumskib.setPosition(80, 10)
             // @highlight
-            info.setScore(15)
+            rumskib.vy = 50
             // @highlight
-            hoejde = 60
+            rumskib.ay = 20
             // @highlight
-            fart = 3
+            info.setScore(10)
             // @highlight
             varme = 0
-            // @highlight
-            faldskaerm = 0
         }
     }
     if (fase == 3) {
@@ -249,151 +244,18 @@ let maaling: Sprite = null
 let astronaut: Sprite = null
 let maaneflade: Sprite = null
 let rumskib: Sprite = null
-let hoejde = 0
-let fart = 0
 let varme = 0
-let faldskaerm = 0
 ```
 
-## Trin 3: Ned mod Jorden ⬇️
+## Trin 3: Brems 🛑
 
-Det ligner flyvningen til Månen. Men nu tæller **hoejde** ned, og tyngdekraften giver mere **fart**.
+Bremsen virker ligesom ved månelandingen.
 
-**1.** En ny ``||game:on game update every 500 ms||``. Skriv **1000**. Læg en **if**-blok ind: **fase = 5**.
+**1.** Find ``||controller:on A button pressed||``. Find **fase = 2**-blokken (landingen på Månen).
 
-**2.** Inden i:
-* ``||variables:set hoejde to||``: **hoejde − fart**. Brug ``||math:0 - 0||``.
-* En **if**-blok: **faldskaerm = 0**. Inden i: ``||variables:change fart by 1||``. (Tyngdekraften trækker.)
-* En ``||logic:if true then else||``: **fart > 5**. Øverst: ``||variables:change varme by||`` **25** 🔥. Under **else**: ``||variables:change varme by||`` **-10**.
-* En **if**-blok: **varme < 0**. Inden i: ``||variables:set varme to||`` **0**.
+**2.** Højreklik på den, og vælg **Duplicate**. Læg kopien nederst i A-munden.
 
-```blocks
-// @highlight
-game.onUpdateInterval(1000, function () {
-    if (fase == 5) {
-        hoejde = hoejde - fart
-        if (faldskaerm == 0) {
-            fart += 1
-        }
-        if (fart > 5) {
-            varme += 25
-        } else {
-            varme += -10
-        }
-        if (varme < 0) {
-            varme = 0
-        }
-    }
-})
-let fase = 0
-let hoejde = 0
-let fart = 0
-let varme = 0
-let faldskaerm = 0
-```
-
-## Trin 4: Se, hvor du er
-
-Læg disse blokke ind under **varme < 0**-blokken:
-
-**1.** ``||sprites:set mySprite x to||``: **rumskib**, **y**. Som tal: ``||math:0 - 0||`` med **110 − hoejde**. Så falder rumskibet ned ad skærmen.
-
-**2.** ``||sprites:mySprite say :) for 500 ms||``: **rumskib**, **1000 ms**. Byg teksten med ``||text:join||``:
-**hoejde**, ** km fart:**, **fart**, ** varme:**, **varme**, **%**. Klik på **+** for at få flere felter.
-
-```blocks
-game.onUpdateInterval(1000, function () {
-    if (fase == 5) {
-        hoejde = hoejde - fart
-        if (faldskaerm == 0) {
-            fart += 1
-        }
-        if (fart > 5) {
-            varme += 25
-        } else {
-            varme += -10
-        }
-        if (varme < 0) {
-            varme = 0
-        }
-        // @highlight
-        rumskib.y = 110 - hoejde
-        // @highlight
-        rumskib.sayText("" + hoejde + " km fart:" + fart + " varme:" + varme + "%", 1000, false)
-    }
-})
-let rumskib: Sprite = null
-let fase = 0
-let hoejde = 0
-let fart = 0
-let varme = 0
-let faldskaerm = 0
-```
-
-## Trin 5: Varmeskjold og landing
-
-Læg to **if**-blokke ind under ``||sprites:say||``:
-
-**1.** **varme ≥ 100**: ``||game:splash||`` **Varmeskjoldet blev for varmt!**, ``||info:change life by -1||``, ``||variables:set varme to||`` **0**, ``||variables:set fart to||`` **3**.
-
-**2.** **hoejde ≤ 0** (du rammer havet). Inden i en ``||logic:if true then else||``: **fart ≤ 2**.
-* Øverst: ``||game:splash||`` **Plask! Du landede i havet.** og ``||game:game over||`` (vælg **WIN** 🏆).
-* Under **else**: ``||game:splash||`` **For hårdt nedslag!**, ``||info:change life by -1||``, **hoejde** til **20**, **fart** til **3**, **faldskaerm** til **0**.
-
-```blocks
-game.onUpdateInterval(1000, function () {
-    if (fase == 5) {
-        hoejde = hoejde - fart
-        if (faldskaerm == 0) {
-            fart += 1
-        }
-        if (fart > 5) {
-            varme += 25
-        } else {
-            varme += -10
-        }
-        if (varme < 0) {
-            varme = 0
-        }
-        rumskib.y = 110 - hoejde
-        rumskib.sayText("" + hoejde + " km fart:" + fart + " varme:" + varme + "%", 1000, false)
-        // @highlight
-        if (varme >= 100) {
-            game.splash("Varmeskjoldet blev for varmt!")
-            info.changeLifeBy(-1)
-            varme = 0
-            fart = 3
-        }
-        // @highlight
-        if (hoejde <= 0) {
-            if (fart <= 2) {
-                game.splash("Plask! Du landede i havet.")
-                game.gameOver(true)
-            } else {
-                game.splash("For hårdt nedslag!")
-                info.changeLifeBy(-1)
-                hoejde = 20
-                fart = 3
-                faldskaerm = 0
-            }
-        }
-    }
-})
-let rumskib: Sprite = null
-let fase = 0
-let hoejde = 0
-let fart = 0
-let varme = 0
-let faldskaerm = 0
-```
-
-## Trin 6: Brems 🛑
-
-Find ``||controller:on A button pressed||``. Find **fase = 0**-blokken (bremsen fra flyvningen).
-
-**1.** Højreklik på den, og vælg **Duplicate**. Læg kopien nederst i A-munden.
-
-**2.** I kopien: Skift **0** til **5**.
+**3.** I kopien: Skift **2** til **5**.
 
 ```blocks
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -426,10 +288,8 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     // @highlight
     if (fase == 5) {
         if (info.score() > 0) {
-            if (fart > 0) {
-                fart += -1
-                info.changeScoreBy(-1)
-            }
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
         }
     }
 })
@@ -439,17 +299,200 @@ let fart = 0
 let astronaut: Sprite = null
 ```
 
-## Trin 7: Faldskærm 🪂
+## Trin 4: Varmeskjoldet 🔥
 
-Find ``||controller:on B button pressed||``. Læg en ny **if**-blok ind nederst: **fase = 5**. Inden i:
+Når du flyver for hurtigt gennem luften, bliver det varmt.
 
-**1.** En ``||logic:if true then else||``: **hoejde ≤ 20**.
+**1.** En ny ``||game:on game update every 500 ms||``. Skriv **250**. Læg en **if**-blok ind: **fase ≥ 5**.
 
-**2.** Under **else** (højt oppe): ``||game:splash||`` **Luften er for tynd til faldskærmen!**
+**2.** Inden i: En ``||logic:if true then else||``: **rumskib vy > 40**. (For hurtigt?)
+* Øverst: ``||variables:change varme by||`` **20** og ``||sprites:start effect||``: **rumskib**, **fire**. Klik på **+**, og skriv **250** ms. 🔥
+* Under **else**: ``||variables:change varme by||`` **-5**. (Skjoldet køler af.)
 
-**3.** Øverst (tæt på Jorden): En ``||logic:if true then else||``: **fart ≤ 4**.
-* Øverst: ``||variables:set faldskaerm to||`` **1**, ``||variables:set fart to||`` **2**, ``||game:splash||`` **Faldskærmen er ude!**
+**3.** En **if**-blok: **varme < 0**. Inden i: ``||variables:set varme to||`` **0**.
+
+```blocks
+// @highlight
+game.onUpdateInterval(250, function () {
+    if (fase >= 5) {
+        if (rumskib.vy > 40) {
+            varme += 20
+            rumskib.startEffect(effects.fire, 250)
+        } else {
+            varme += -5
+        }
+        if (varme < 0) {
+            varme = 0
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let varme = 0
+```
+
+## Trin 5: Brændt op?
+
+Læg disse blokke ind under **varme < 0**-blokken:
+
+**1.** ``||sprites:mySprite say :) for 500 ms||``: **rumskib**, **250** ms. Byg teksten med ``||text:join||``: **varme** (med mellemrum), den runde ``||variables:varme||`` og **%**.
+
+**2.** En **if**-blok: **varme ≥ 100**. Inden i:
+* ``||game:splash||``: **Varmeskjoldet brændte op!**
+* ``||info:change life by -1||``
+* ``||variables:set varme to||`` **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **y**, **15**. Og **rumskib**, **vy (velocity y)**, **30**.
+
+Test spillet! Hvad sker der, hvis du **ikke** bremser? 🔥
+
+```blocks
+game.onUpdateInterval(250, function () {
+    if (fase >= 5) {
+        if (rumskib.vy > 40) {
+            varme += 20
+            rumskib.startEffect(effects.fire, 250)
+        } else {
+            varme += -5
+        }
+        if (varme < 0) {
+            varme = 0
+        }
+        // @highlight
+        rumskib.sayText("varme " + varme + "%", 250, false)
+        // @highlight
+        if (varme >= 100) {
+            game.splash("Varmeskjoldet brændte op!")
+            info.changeLifeBy(-1)
+            varme = 0
+            rumskib.y = 15
+            rumskib.vy = 30
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let varme = 0
+```
+
+## Trin 6: Tæt på havet 🌊
+
+Når rumskibet når **bunden** af den mørkeblå himmel, er du tæt på havet.
+
+Find ``||game:on game update||``. Læg en ny **if**-blok ind **nederst**: **fase = 5**. Inden i:
+* En **if**-blok: **rumskib bottom ≥ 115**. Inden i:
+* ``||game:splash||``: **Nu er du tæt på havet.** Klik på **+**, og skriv: **Luften er tyk nok til faldskærmen!**
+* ``||variables:set fase to||`` **6**
+* ``||scene:set background color to||``: **lyseblå**
+* Ny sprite: **hav**. Gør billedet **160 x 20**, og fyld det med **mørkeblå**. Position: **x = 80**, **y = 110**.
+* ``||sprites:set mySprite x to||``: **rumskib**, **y**, **15**. (Rumskibet starter forfra øverst.)
+
+```blocks
+game.onUpdate(function () {
+    // @highlight
+    if (fase == 5) {
+        if (rumskib.bottom >= 115) {
+            game.splash("Nu er du tæt på havet.", "Luften er tyk nok til faldskærmen!")
+            fase = 6
+            scene.setBackgroundColor(9)
+            hav = sprites.create(img`
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                `, SpriteKind.Player)
+            hav.setPosition(80, 110)
+            rumskib.y = 15
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let hav: Sprite = null
+```
+
+## Trin 7: Brems også tæt på havet
+
+**1.** Find **fase = 5**-blokken i ``||controller:on A button pressed||``.
+
+**2.** Lav en **Duplicate** af den. Læg kopien nederst.
+
+**3.** I kopien: Skift **5** til **6**.
+
+```blocks
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (fase == 1) {
+        if (info.score() > 0) {
+            rumskib.ay = 120
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
+    if (fase == 2) {
+        if (info.score() > 0) {
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
+    if (fase == 0) {
+        if (info.score() > 0) {
+            if (fart > 0) {
+                fart += -1
+                info.changeScoreBy(-1)
+            }
+        }
+    }
+    if (fase >= 3) {
+        if (astronaut.bottom >= 100) {
+            astronaut.vy = -50
+        }
+    }
+    if (fase == 5) {
+        if (info.score() > 0) {
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
+    // @highlight
+    if (fase == 6) {
+        if (info.score() > 0) {
+            rumskib.vy += -30
+            info.changeScoreBy(-1)
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let fart = 0
+let astronaut: Sprite = null
+```
+
+## Trin 8: Faldskærm 🪂
+
+Find ``||controller:on B button pressed||``. Læg to nye **if**-blokke ind nederst:
+
+**1.** **fase = 5** (højt oppe): ``||sprites:mySprite say :) for 500 ms||``: **rumskib**, **Luften er for tynd!**, **1000** ms.
+
+**2.** **fase = 6** (tæt på havet): En ``||logic:if true then else||``: **rumskib vy ≤ 40**.
+* Øverst: ``||variables:set fase to||`` **7**. ``||sprites:set mySprite image to||``: **rumskib**. Tegn en faldskærm over rumskibet. 🪂 Sæt **ay** til **0** og **vy** til **10**.
 * Under **else**: ``||game:splash||`` **For hurtigt! Faldskærmen rev i stykker.** og ``||info:change life by -1||``.
+
+💡 Du kan kopiere rumskibet: Åbn rumskibets billede, og vælg **My Assets**.
 
 ```blocks
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -461,24 +504,109 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     }
     // @highlight
     if (fase == 5) {
-        if (hoejde <= 20) {
-            if (fart <= 4) {
-                faldskaerm = 1
-                fart = 2
-                game.splash("Faldskærmen er ude!")
-            } else {
-                game.splash("For hurtigt! Faldskærmen rev i stykker.")
-                info.changeLifeBy(-1)
-            }
+        rumskib.sayText("Luften er for tynd!", 1000, false)
+    }
+    // @highlight
+    if (fase == 6) {
+        if (rumskib.vy <= 40) {
+            fase = 7
+            rumskib.setImage(img`
+            . . . . 4 4 4 4 4 4 4 4 . . . .
+            . . 4 4 1 1 4 4 4 4 1 1 4 4 . .
+            . 4 1 1 1 1 4 4 4 4 1 1 1 1 4 .
+            4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4
+            f . . . . . . . . . . . . . . f
+            . f . . . . . . . . . . . . f .
+            . . f . . . . . . . . . . f . .
+            . . . f . . . . . . . . f . . .
+            . . . . . . . 2 2 . . . . . . .
+            . . . . . . 2 2 2 2 . . . . . .
+            . . . . . . 1 1 1 1 . . . . . .
+            . . . . . 1 1 9 9 1 1 . . . . .
+            . . . . . 1 1 9 9 1 1 . . . . .
+            . . . . . 1 1 1 1 1 1 . . . . .
+            . . . . . 1 1 1 1 1 1 . . . . .
+            . . . . . 1 1 2 2 1 1 . . . . .
+            . . . . 2 1 1 1 1 1 1 2 . . . .
+            . . . 2 2 1 1 1 1 1 1 2 2 . . .
+            . . . 2 2 . 1 1 1 1 . 2 2 . . .
+            `)
+            rumskib.ay = 0
+            rumskib.vy = 10
         } else {
-            game.splash("Luften er for tynd til faldskærmen!")
+            game.splash("For hurtigt! Faldskærmen rev i stykker.")
+            info.changeLifeBy(-1)
         }
     }
 })
+let rumskib: Sprite = null
 let fase = 0
 let fart = 0
-let hoejde = 0
-let faldskaerm = 0
+```
+
+## Trin 9: Plask! 🌊
+
+Bliv i ``||game:on game update||``. Læg to nye **if**-blokke ind nederst:
+
+**1.** **fase = 6** (uden faldskærm). Inden i en **if**: **rumskib bottom ≥ 100**:
+``||game:splash||`` **Plask! For hurtigt. Brug faldskærmen!**, ``||info:change life by -1||``, **rumskib y** til **15** og **rumskib vy** til **30**.
+
+**2.** **fase = 7** (med faldskærm). Inden i en **if**: **rumskib bottom ≥ 100**:
+``||game:splash||`` **Plask! Velkommen hjem!** og ``||game:game over||`` (vælg **WIN** 🏆).
+
+```blocks
+game.onUpdate(function () {
+    if (fase == 5) {
+        if (rumskib.bottom >= 115) {
+            game.splash("Nu er du tæt på havet.", "Luften er tyk nok til faldskærmen!")
+            fase = 6
+            scene.setBackgroundColor(9)
+            hav = sprites.create(img`
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+                `, SpriteKind.Player)
+            hav.setPosition(80, 110)
+            rumskib.y = 15
+        }
+    }
+    // @highlight
+    if (fase == 6) {
+        if (rumskib.bottom >= 100) {
+            game.splash("Plask! For hurtigt. Brug faldskærmen!")
+            info.changeLifeBy(-1)
+            rumskib.y = 15
+            rumskib.vy = 30
+        }
+    }
+    // @highlight
+    if (fase == 7) {
+        if (rumskib.bottom >= 100) {
+            game.splash("Plask! Velkommen hjem!")
+            game.gameOver(true)
+        }
+    }
+})
+let rumskib: Sprite = null
+let fase = 0
+let hav: Sprite = null
 ```
 
 ## 🔬 Forsøg: Den bedste landing @showdialog
@@ -487,11 +615,11 @@ Spil turen hjem flere gange med din makker. Skriv ned hver gang:
 * Hvor meget **brændstof** havde I tilbage ved landingen?
 * Hvor mange **liv** mistede I?
 
-Hvad er jeres bedste plan? Hvornår skal man bremse, og hvornår skal faldskærmen ud?
+Hvad er jeres bedste plan? Hvornår skal man bremse? Hvornår skal faldskærmen ud?
 
 ## 🔬 Tænk dybere @showdialog
 
-Jordens atmosfære er ca. **100 km** tyk. Ude i rummet er der næsten ingen luft.
+Jordens atmosfære er ca. **100 km** tyk. Højt oppe er luften meget **tynd**. Tæt på jorden er den **tyk**.
 
 **Snak med din makker:**
 * Hvorfor bliver varmeskjoldet varmt? Gnid hænderne hurtigt mod hinanden. Hvad mærker I? 🔥

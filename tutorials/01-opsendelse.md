@@ -165,8 +165,6 @@ Raketten har en **fart** op og ned. Den hedder **vy**. 🏃
 Den trækker hele tiden lidt i farten, så raketten bliver trukket **nedad**.
 Jo større **ay** er, jo stærkere trækker den.
 
-⚠️ I rullemenuerne hedder de **vy (velocity y)** og **ay (acceleration y)**. Pas på ikke at vælge **vx** eller **ax**!
-
 ## Trin 6: Raketmotoren 🔥
 
 Hvert tryk på **A** skal give raketten et **puf** opad.
@@ -174,7 +172,7 @@ Hvert tryk på **A** skal give raketten et **puf** opad.
 **1.** Åbn ``||controller:Controller||``. Træk ``||controller:on A button pressed||`` ud. Det er en **mund**. 👄
 
 **2.** Åbn ``||sprites:Sprites||``. Læg ``||sprites:change mySprite x by 0||`` ind i munden.
-Vælg **rumskib**. Klik på **x**, og vælg **vy (velocity y)**. ⚠️ Ikke vx eller ax! Skriv **-30**.
+Vælg **rumskib**. Klik på **x**, og vælg **vy**. Skriv **-30**.
 
 Tryk på **A**. Hvad sker der med raketten? Hvorfor stopper den ikke?
 
@@ -192,7 +190,7 @@ Lige nu flyver raketten bare videre. Det er, fordi der ingen tyngdekraft er.
 Når raketten letter fra rampen, skal tyngdekraften begynde at trække i den.
 
 Læg ``||sprites:set mySprite x to 0||`` ind i A-munden, **over** **change vy**.
-Vælg **rumskib** og **ay (acceleration y)**. Skriv **120**.
+Vælg **rumskib** og **ay**. Skriv **120**.
 
 🌍 120 er Jordens tyngdekraft i spillet.
 
@@ -212,7 +210,7 @@ let rumskib: Sprite = null
 Hvert puf skal koste 1 brændstof. Og når brændstoffet er brugt, virker motoren ikke.
 
 **1.** Læg en **if**-blok ind i A-munden: **score > 0** (der er brændstof tilbage).
-Byg den med ``||logic:0 = 0||``. Klik på **=**, og vælg **>** (større end). Spidsen peger mod det mindste tal. Sæt den runde ``||info:score||`` ind i det første hul.
+Byg den med ``||logic:0 = 0||``. Klik på **=**, og vælg **>**. Sæt den runde ``||info:score||`` ind i det første hul.
 
 **2.** Flyt de to blokke fra før ind i **if**.
 
@@ -263,7 +261,7 @@ Når raketten når toppen af skærmen, er den ude af atmosfæren.
 **2.** Læg en **if**-blok ind: **fase = 1**.
 
 **3.** Læg en **if**-blok inden i: **rumskib top ≤ 0** (toppen af raketten rammer kanten).
-Sæt den runde ``||sprites:mySprite x||`` ind. Vælg **rumskib** og **top**. Vælg **≤** (mindre end eller lig med).
+Sæt den runde ``||sprites:mySprite x||`` ind. Vælg **rumskib** og **top**. Vælg **≤**.
 
 **4.** Læg ``||game:splash||`` ind: **Du er i rummet!**
 
@@ -285,8 +283,8 @@ let fase = 0
 I rummet er der ingen tyngdekraft, og du skal kunne styre med pilene.
 Læg disse blokke ind under **splash**. 🏷️ Vælg **rumskib**, hvor du kan.
 
-* ``||sprites:set mySprite x to||``: **ay (acceleration y)**, **0** (ingen tyngdekraft)
-* ``||sprites:set mySprite x to||``: **vy (velocity y)**, **0** (stå stille)
+* ``||sprites:set mySprite x to||``: **ay**, **0** (ingen tyngdekraft)
+* ``||sprites:set mySprite x to||``: **vy**, **0** (stå stille)
 * ``||sprites:set mySprite stay in screen||``: **ON**
 * ``||controller:move mySprite with buttons||``
 * ``||scene:set background color to||``: **sort**
@@ -331,8 +329,8 @@ Så skal du prøve igen.
 * ``||info:change life by -1||``
 * ``||info:set score to||``: **30** (nyt brændstof)
 * ``||sprites:set mySprite position to||``: **rumskib**, **x = 80**, **y = 105** (tilbage på rampen)
-* ``||sprites:set mySprite x to||``: **rumskib**, **vy (velocity y)**, **0**
-* ``||sprites:set mySprite x to||``: **rumskib**, **ay (acceleration y)**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **vy**, **0**
+* ``||sprites:set mySprite x to||``: **rumskib**, **ay**, **0**
 
 ```blocks
 game.onUpdate(function () {
