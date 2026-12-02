@@ -3,7 +3,7 @@
 ## Rejsen gennem solsystemet 🚀 @showdialog
 
 Velkommen, pilot! Nu bygger du **dit eget rumspil**.
-Spillet vokser hele vejen gennem rejsen: fra Jorden, forbi Månen og Mars, helt ud til Neptun.
+Din mission: Rejs til **Månen**, land, udforsk den, og kom sikkert **hjem** igen. 🌕
 
 Det, du laver nu, følger **med** til næste mission. 🧳
 

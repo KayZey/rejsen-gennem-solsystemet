@@ -1,7 +1,7 @@
 {
     "name": "rejsen-gennem-solsystemet",
-    "version": "0.3.0",
-    "description": "Rejsen gennem solsystemet – skillmap til MakeCode Arcade",
+    "version": "0.4.0",
+    "description": "Mission Månen – skillmap til MakeCode Arcade",
     "dependencies": {
         "device": "*"
     },
@@ -12,8 +12,11 @@
         "tutorials/02-flyvning-maanen.md",
         "tutorials/03-maanelanding.md",
         "tutorials/04-flyvning-mars.md",
+        "tutorials/04-maanevandring.md",
+        "tutorials/05-dag-og-nat.md",
         "tutorials/05-mars-rover.md",
         "tutorials/06-asteroidebaeltet.md",
+        "tutorials/06-hjem-igen.md",
         "tutorials/07-jupiter.md",
         "tutorials/08-saturn.md",
         "tutorials/09-uranus.md",

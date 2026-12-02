@@ -9,21 +9,19 @@ Du styrer selv **farten**:
 * **A** = brems 🛑
 
 Begge dele koster **brændstof**. Undervejs kommer der **asteroider** ☄️ og **brændstofdunke** ⛽.
-Og husk: Når du når Månen, skal du have **bremset**, ellers flyver du forbi!
+Og husk: Når du når Månen, skal du have **bremset**. Ellers koster nødbremsen et liv!
 
 💡 Prøv selv først. Sidder du fast? Så tryk på **pæren**.
 
 ## Trin 1: Hvor skal du hen?
 
-Tre nye variabler skal huske rejsen:
-* **maal** er stedet, du flyver hen til. **1** betyder Månen.
-* **afstand** er, hvor langt der er tilbage.
+To nye variabler skal huske rejsen:
+* **afstand** er, hvor langt der er tilbage til Månen.
 * **fart** er, hvor hurtigt du flyver.
 
-**1.** Lav de tre variabler i ``||variables:Variables||``: **maal**, **afstand** og **fart**.
+**1.** Lav de to variabler i ``||variables:Variables||``: **afstand** og **fart**.
 
 **2.** Find **rumskib top ≤ 0**-blokken (der hvor du kommer ud i rummet). Læg disse blokke ind nederst:
-* ``||variables:set maal to||``: **1**
 * ``||variables:set afstand to||``: **20**
 * ``||variables:set fart to||``: **1**
 
@@ -40,8 +38,6 @@ game.onUpdate(function () {
             effects.starField.startScreenEffect()
             fase = 0
             // @highlight
-            maal = 1
-            // @highlight
             afstand = 20
             // @highlight
             fart = 1
@@ -52,7 +48,6 @@ let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
 let fart = 0
-let maal = 0
 ```
 
 ## Trin 2: Asteroider ☄️
@@ -289,26 +284,25 @@ let fart = 0
 
 ## Ankomst-blokken @showdialog
 
-Når **afstand** når **0**, er du ved Månen. Men kun hvis du har **bremset**! 🛑
+Når **afstand** når **0**, er du ved Månen. 🌕 Men har du **bremset**? 🛑
 
-* Er **fart større end 2**, flyver du **forbi**. Så må du vende om, og der kommer **10** ekstra afstand på.
-* Er farten **2 eller mindre**, er du **fremme**. 🌕
+* Er **fart større end 2**, er du for hurtig. Så må du bruge **nødbremsen**, og det koster et liv. 💔
+* Er farten **2 eller mindre**, går det fint.
 
-Det bygger vi i en **ankomst-blok**. Den bliver vigtig: Hver gang du når en ny planet, lægger du en ny **hvis maal = …**-blok ind i den.
+Det bygger vi i en **ankomst-blok**.
 
 ## Trin 10: Fremme ved Månen 🌕
 
 **1.** Læg en **if**-blok ind nederst i flyvnings-blokken: **afstand ≤ 0**. Det er **ankomst-blokken**.
 
-**2.** Læg en ``||logic:if true then else||`` ind i den: **fart > 2**.
+**2.** Læg en **if**-blok ind i den: **fart > 2** (for hurtigt). Inden i:
+* ``||game:splash||``: **For hurtigt! Nødbremsen kostede et liv.**
+* ``||info:change life by -1||``
 
-**3.** Øverst (for hurtigt):
-* ``||game:splash||``: **For hurtigt! Du fløj forbi.**
-* ``||variables:set afstand to||``: **10**
-
-**4.** Under **else** (fremme):
+**3.** Under den **if**-blok (men stadig inde i ankomst-blokken):
 * To ``||sprites:destroy all sprites of kind||``: **Enemy** og **Food** (ryd skærmen)
-* En **if**-blok: **maal = 1**. Inden i: ``||game:splash||`` **Du er fremme ved Månen!** og ``||variables:set fase to||`` **2**
+* ``||game:splash||``: **Du er fremme ved Månen!**
+* ``||variables:set fase to||``: **2**
 
 Flyv hele vejen. Kan du bremse i tide?
 
@@ -325,16 +319,13 @@ game.onUpdateInterval(1000, function () {
         // @highlight
         if (afstand <= 0) {
             if (fart > 2) {
-                game.splash("For hurtigt! Du fløj forbi.")
-                afstand = 10
-            } else {
-                sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
-                sprites.destroyAllSpritesOfKind(SpriteKind.Food)
-                if (maal == 1) {
-                    game.splash("Du er fremme ved Månen!")
-                    fase = 2
-                }
+                game.splash("For hurtigt! Nødbremsen kostede et liv.")
+                info.changeLifeBy(-1)
             }
+            sprites.destroyAllSpritesOfKind(SpriteKind.Enemy)
+            sprites.destroyAllSpritesOfKind(SpriteKind.Food)
+            game.splash("Du er fremme ved Månen!")
+            fase = 2
         }
     }
 })
@@ -342,7 +333,6 @@ let rumskib: Sprite = null
 let fase = 0
 let afstand = 0
 let fart = 0
-let maal = 0
 ```
 
 ## Regn efter 🧮 @showdialog
